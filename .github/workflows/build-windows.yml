@@ -3,7 +3,7 @@ name: Build DeviceReport 1.0.0
 on:
   push:
     branches:
-      - 1.0.0-dev
+      - dev
   pull_request:
   workflow_dispatch:
 
@@ -101,55 +101,3 @@ jobs:
           path: dist/DeviceReport-linux-x86_64
           if-no-files-found: error
           compression-level: 0
-
-  publish-release:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/1.0.0-dev'
-    needs:
-      - build-windows
-      - build-linux
-    runs-on: ubuntu-latest
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-
-      - name: Download Windows executable
-        uses: actions/download-artifact@v4
-        with:
-          name: DeviceReport-windows-x64
-          path: release-assets/windows
-
-      - name: Download Linux executable
-        uses: actions/download-artifact@v4
-        with:
-          name: DeviceReport-linux-x86_64
-          path: release-assets/linux
-
-      - name: Publish clean 1.0.0 branch and remove intermediate branches
-        run: |
-          set -euo pipefail
-          test -f release-assets/windows/DeviceReport.exe
-          test -f release-assets/linux/DeviceReport-linux-x86_64
-          cp README.md "$RUNNER_TEMP/README.md"
-          cp LICENSE "$RUNNER_TEMP/LICENSE"
-          cp release-assets/windows/DeviceReport.exe "$RUNNER_TEMP/DeviceReport.exe"
-          cp release-assets/linux/DeviceReport-linux-x86_64 "$RUNNER_TEMP/DeviceReport-linux-x86_64"
-          chmod +x "$RUNNER_TEMP/DeviceReport-linux-x86_64"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git fetch origin 1.0.0:refs/remotes/origin/1.0.0
-          git checkout -B release-output origin/1.0.0
-          git rm -rf .
-          cp "$RUNNER_TEMP/README.md" README.md
-          cp "$RUNNER_TEMP/LICENSE" LICENSE
-          cp "$RUNNER_TEMP/DeviceReport.exe" DeviceReport.exe
-          cp "$RUNNER_TEMP/DeviceReport-linux-x86_64" DeviceReport-linux-x86_64
-          chmod +x DeviceReport-linux-x86_64
-          git add README.md LICENSE DeviceReport.exe DeviceReport-linux-x86_64
-          git commit -m "release: DeviceReport 1.0.0 for Windows and Linux"
-          git push origin HEAD:refs/heads/1.0.0
-          if git ls-remote --exit-code --heads origin refs/heads/feature/identity-fix >/dev/null 2>&1; then
-            git push origin --delete feature/identity-fix
-          fi
-          if git ls-remote --exit-code --heads origin refs/heads/feature/linux-docx-fix >/dev/null 2>&1; then
-            git push origin --delete feature/linux-docx-fix
-          fi

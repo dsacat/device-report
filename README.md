@@ -1,5 +1,7 @@
 # Windows Device Report
 
+Project author: [dsa_cat](https://github.com/dsacat).
+
 Windows Device Report creates a structured bilingual DOCX inventory of a Windows computer. It is distributed as a single standalone executable, always runs with administrator privileges, and displays every collection stage in a full console window.
 
 Python is not required on the computer that runs `DeviceReport.exe`.
